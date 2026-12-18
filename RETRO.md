@@ -1,17 +1,26 @@
-# Retrospective — working notes, not final submission
-Complete these in your own words from actual development across the six days (150–400 words per answer).
+# Retrospective — candidate review draft
 
-## 1. Hardest bug
-Observed initial production build failure: the npm initializer set package type to CommonJS, which conflicted with ES module imports. Typecheck passed while framework build failed. Changing package type to module resolved the compiler failure. Add your own debugging observations and final evidence.
+These are factual, AI-assisted working notes from today's implementation. The candidate should verify them, add their own observations and finalize the self-assessment. No customer interviews or later development days are represented as completed.
 
-## 2. Reversed decision
-Initial idea was to stack caching and batch discounts on remaining spend; instead the engine separates eligible traffic to avoid assuming unverified discount combination. Record what customer or test evidence changes this further.
+## 1. Hardest bug and how it was found
+The first production build failed despite TypeScript checking successfully. The compiler was treating the initial npm-generated package as CommonJS even though the application used ES module imports. This was a useful reminder that type correctness is not equivalent to deployability: the bundler, runtime and dependency setup can reject something that a standalone type checker accepts. The actual framework build output, rather than the visual appearance of the source, identified the mismatch. Changing the package type to module resolved the build failure.
 
-## 3. Prompt evolution
-Initial schema permits numeric fields and enums. The implementation checks model ID/provider consistency, restricts field names and input size; malformed JSON fails safely. Test real intake examples before describing an actual prompt failure; do not make one up.
+A related environment issue emerged during browser verification. Playwright initially could not find a Chromium executable and the browser download was rejected. A packaged Chromium binary installed in an isolated temporary workspace provided an executable without modifying the application's dependencies. Next's local server then failed while enumerating network interfaces; explicitly binding to 127.0.0.1 worked. Running the complete smoke test against the compiled server confirmed the solution. The main lesson is to make independent build and browser checks first-class acceptance gates, and to distinguish a tooling failure from a product defect.
 
-## 4. AI coding tools
-ChatGPT was used to analyze the PDF, research official prices, generate initial code, write tests and audit the build. It initially generated a package with a CommonJS module type, which broke the Next production build. The build output caught this. Review every price, task tier, cap assumption and generated line; don't trust AI-generated interviews or test claims.
+## 2. A reversed decision
+The original architecture proposed Supabase, a managed Redis service and separate frontend component libraries. The account had already reached the two-active-project free limit. Rather than upgrade or disturb unrelated production projects, we moved the workload to an isolated Neon database. Conditional SQL upserts provide atomic rate-limiting and budget reservations, so the assignment does not need an extra Redis account. The database role can only insert leads and has explicitly limited permission for counters, with no delete privilege.
+
+We also rejected automatic cache-plus-batch stacking. Applying both discounts across the same original traffic can overstate the savings if a provider doesn't support the combination. The engine partitions cache and batch traffic, recomputes after model selection and evaluates routing on the remaining optimized costs. The trade-off is that this may understate some providers' real combined savings, but a conservative explainable estimate is more useful than a striking unsupported number. The recommendation is a hypothesis and needs representative user evaluation; it is not a guarantee that a cheaper model works.
+
+## 3. Intake prompt evolution
+The initial structured output design specified provider and model separately, task and quality enums, bounded numbers and inferred-field markers. A weakness in that contract was that a syntactically valid provider/model pair could be semantically inconsistent. The validation regression test demonstrates this with a model identifier belonging to a different provider. A plain enum check on just the provider would not catch the mismatch, and the cost engine could otherwise apply the wrong tariff or fail during lookup. The fix was to serialize the catalog's permitted pairs into the system instructions and independently enforce pair consistency in the Zod schema.
+
+Malformed JSON and negative values are tested independently, and neither can reach cost calculations. The prompt also limits workloads to ten and instructs the model to mark unspecified values rather than presenting assumptions as facts. Google Gemini JSON output is now requested with temperature zero and a maximum output length. The actual live LLM has not yet been tested because a free-tier key has not been configured. Therefore, the mismatched pair is a synthetic regression case, not a claimed observation from a real provider response. Live prompt evolution still needs to be documented after the first verified requests.
+
+## 4. Use of AI coding tools
+ChatGPT was used to read the assignment, research official pricing and provider documentation, generate implementation and tests, automate setup, and review the deployed product. It produced an initial package configuration that conflicted with the Next.js build, which was exposed using the actual production build rather than relying on the generated suggestion. The deterministic cost engine is separate from the intake model, so pricing is computed from the catalog and explicit formulas. The output is tested against known arithmetic, consistency, edge cases, and waterfall bounds instead of trusting an LLM to do arithmetic.
+
+AI assistance did not produce evidence that had not occurred. The real database was checked independently after synthetic API requests, and the actual screenshot and video captures were generated through browser interaction. The working source and test results were published; no secrets were placed in the source. The local Lighthouse numbers are specifically not claimed as deployed URL scores. Customer interviews, the candidate's self-rating, actual hours worked and multi-day history must come from real activities. This is particularly important because the assignment evaluates entrepreneurial thinking and discipline, not just whether code can be generated.
 
 ## 5. Self-rating
-Candidate to score discipline, code quality, design sense, problem-solving and product thinking from 1–10, explain each with evidence once complete.
+Candidate to score discipline, code quality, design sense, problem-solving and product thinking from 1–10, with one sentence of reasoning for each. Evidence available for review: 14 passing unit tests, passing production build and local smoke test, verified cloud database and live deployment, free-tier provider path pending activation, and customer conversations and calendar-day history still pending. Do not substitute an AI-generated personal self-assessment for the candidate's own judgment.

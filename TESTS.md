@@ -19,3 +19,11 @@ Run npm test (Vitest).
 - Neon: all three tables present with RLS enabled; runtime role privileges verified independently.
 - Live synthetic lead POST: status 200, saved true, emailed false. Independent SQL check: one matching synthetic lead and one rate-limit row. No real customer contact or email.
 - Daily AI budget table initialized; actual reservation enforcement through a paid LLM request remains untested.
+
+## Final local browser and performance checks — 2026-12-18
+- Playwright smoke test against the compiled production server: PASS. Desktop input, reload persistence, deterministic results, independent mobile context, private-name sanitization, OG PNG, manual fallback; no page errors.
+- Three PNG screenshots and 29-second video captured from actual local browser interactions.
+- Lighthouse mobile against http://127.0.0.1:3101: Performance 100, Accessibility 100, Best Practices 100. This is **local production build** evidence, not the required deployed URL audit.
+- Initial Lighthouse against public Vercel URL returned ERR_EMPTY_RESPONSE in Chromium; no valid scores for that attempt.
+- Fourth synthetic lead request from the same IP returned HTTP 429; independent Neon count confirmed three saved synthetic leads and counter 3. No emails were sent.
+- Gemini free-tier implementation and email timeout handling: lint, typecheck, 14/14 unit tests, production build all passed. Live provider credentials and email delivery have not been verified.

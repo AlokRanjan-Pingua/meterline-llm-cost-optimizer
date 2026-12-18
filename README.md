@@ -22,12 +22,21 @@ Open http://localhost:3000. For local API integrations copy .env.example to .env
 6. Atomic pessimistic budget reservations rather than after-the-fact usage: no concurrency race, but unused allowance is not reclaimed.
 
 ## Screenshots & demo
-Pending browser capture, recording, and deployed URL verification; do not submit until complete.
+Captured from the local production build using the automated browser smoke test (not mocked designs).
+- [Desktop landing page](screenshots/01-landing.png)
+- [Desktop savings results](screenshots/02-results.png)
+- [Mobile public report](screenshots/03-mobile-report.png)
+- [Dynamic social preview](screenshots/og-preview.png)
+- [29-second walkthrough video](https://github.com/AlokRanjan-Pingua/meterline-llm-cost-optimizer/blob/main/demo/meterline-walkthrough.mp4), captured from actual scripted browser interactions in the local production build.
+
+![Desktop landing](screenshots/01-landing.png)
+![Results](screenshots/02-results.png)
+![Mobile public report](screenshots/03-mobile-report.png)
 
 ## Limitations
 Tier judgments need actual benchmark and user evaluation. DeepSeek publishes two current direct models; no fictional third model. Catalog is text-only, conservative short-context and peak-rate estimates. No real interviews or multi-day history have been fabricated.
 
 ## Live deployment
-https://meterline-llm-cost-optimizer-ten.vercel.app — production deployment READY, homepage and public report returned HTTP 200; OG PNG returned 200; manual calculator verified through live browser. AI-off fallback verified. Real lead storage is verified; AI and email provider integration, Lighthouse mobile scores, screenshots and video are not yet verified.
+https://meterline-llm-cost-optimizer-ten.vercel.app — production deployment READY, homepage and public report returned HTTP 200; OG PNG returned 200; manual calculator verified through live browser. AI-off fallback verified. Real lead storage is verified, including rate limiting. Live AI extraction and email delivery need private free-tier credentials. Local Lighthouse mobile: 100 performance, 100 accessibility, 100 best practices; deployed URL audit is a separate acceptance gate.
 
-Backend provisioning: Supabase free project creation was rejected because the current account already has two active projects. No existing project was paused, deleted or upgraded. Neon Free was provisioned independently, with a PostgreSQL 17 database in US East and a dedicated limited application role. The production DATABASE_URL uses a pooled TLS connection and sensitive Vercel variables. Apply schema-app-role.sql after securely creating the restricted role. The deployed lead route returned HTTP 200 with saved:true, emailed:false; independent database inspection confirmed exactly one synthetic QA lead and a rate limit row. No actual email was sent.
+Backend provisioning: Supabase free project creation was rejected because the current account already has two active projects. No existing project was paused, deleted or upgraded. Neon Free was provisioned independently, with a PostgreSQL 17 database in US East and a dedicated limited application role. The production DATABASE_URL uses a pooled TLS connection and sensitive Vercel variables. Apply schema-app-role.sql after securely creating the restricted role. The deployed lead route returned HTTP 200 with saved:true, emailed:false; independent database inspection confirmed three synthetic QA leads in total and a rate-limit count of three (fourth attempt HTTP 429). No actual email was sent.
