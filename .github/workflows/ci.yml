@@ -16,3 +16,36 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+  deployed-lighthouse:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Audit deployed homepage (mobile)
+        run: |
+          npx --yes lighthouse@13.9.0 https://meterline-llm-cost-optimizer-ten.vercel.app/ --output=json --output-path=./lighthouse.json --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices --quiet
+      - name: Enforce assignment score thresholds
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, appendFileSync } from 'node:fs'
+          const audit = JSON.parse(readFileSync('lighthouse.json', 'utf8'));
+          if (audit.runtimeError) throw Error(audit.runtimeError.message);
+          const thresholds = {performance:85,accessibility:90,'best-practices':90};
+          let failed = false;
+          for (const [key,min] of Object.entries(thresholds)) {
+            const score = Math.round(audit.categories[key].score*100);
+            const row = key + ': ' + score + ' (required ' + min + ')';
+            console.log(row);
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, row+'\n');
+            if (score < min) failed = true;
+          }
+          if (failed) process.exitCode = 1;
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deployed-mobile-lighthouse
+          path: lighthouse.json
