@@ -29,3 +29,5 @@ Run npm test (Vitest).
 - Gemini free-tier implementation and email timeout handling: lint, typecheck, 14/14 unit tests, production build all passed. Live provider credentials and email delivery have not been verified.
 
 - First successful public URL Lighthouse run (GitHub Actions 50227142799): performance 78 (below 85), accessibility 100, best practices 96. Deferred Zod validation and separated public report encoding to remove validator from initial client bundle; repeated local smoke test PASS. Public rerun passed: 89 performance, 100 accessibility, 96 best practices. [CI run and audit artifact](https://github.com/AlokRanjan-Pingua/meterline-llm-cost-optimizer/actions/runs/50227395757). First contentful paint and largest contentful paint 1.1 s; speed index 1.5 s; total blocking time 430 ms; CLS 0. Both CI jobs completed successfully.
+
+- An identical-code documentation-only push (run 50227574626) measured performance 72, accessibility 100, best practices 96; TBT varied to 1990 ms while LCP remained 1.0 s. The public workflow now uses three mobile runs, publishes every report and gates on the median to reduce runner variance. No scores are suppressed.

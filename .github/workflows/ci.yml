@@ -26,25 +26,30 @@ jobs:
           node-version: '24'
       - name: Audit deployed homepage (mobile)
         run: |
-          npx --yes lighthouse@13.9.0 https://meterline-llm-cost-optimizer-ten.vercel.app/ --output=json --output-path=./lighthouse.json --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices --quiet
-      - name: Enforce assignment score thresholds
+          for attempt in 1 2 3; do
+            npx --yes lighthouse@13.9.0 https://meterline-llm-cost-optimizer-ten.vercel.app/ --output=json --output-path=./lighthouse-$attempt.json --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices --quiet
+          done
+      - name: Enforce median mobile Lighthouse thresholds (three runs)
         run: |
           node --input-type=module <<'JS'
           import { readFileSync, appendFileSync } from 'node:fs'
-          const audit = JSON.parse(readFileSync('lighthouse.json', 'utf8'));
-          if (audit.runtimeError) throw Error(audit.runtimeError.message);
-          for (const id of ['first-contentful-paint','largest-contentful-paint','speed-index','total-blocking-time','cumulative-layout-shift','server-response-time','network-requests']) {
-            const item = audit.audits[id];
-            if (item) console.log(id + ': ' + (item.displayValue || item.numericValue || 'n/a'));
-          }
+          const audits = [1,2,3].map(i => JSON.parse(readFileSync('lighthouse-'+i+'.json', 'utf8')));
+          if (audits.some(a => a.runtimeError)) throw Error('Lighthouse runtime failure');
           const thresholds = {performance:85,accessibility:90,'best-practices':90};
           let failed = false;
           for (const [key,min] of Object.entries(thresholds)) {
-            const score = Math.round(audit.categories[key].score*100);
-            const row = key + ': ' + score + ' (required ' + min + ')';
+            const values = audits.map(a => Math.round(a.categories[key].score*100));
+            const median = [...values].sort((a,b)=>a-b)[1];
+            const row = key + ': runs ' + values.join(', ') + '; median ' + median + ' (required ' + min + ')';
             console.log(row);
             appendFileSync(process.env.GITHUB_STEP_SUMMARY, row+'\n');
-            if (score < min) failed = true;
+            if (median < min) failed = true;
+          }
+          for (const [i,audit] of audits.entries()) {
+            for (const id of ['first-contentful-paint','largest-contentful-paint','speed-index','total-blocking-time','cumulative-layout-shift','server-response-time']) {
+              const item = audit.audits[id];
+              if (item) console.log('run '+(i+1)+' '+id + ': ' + (item.displayValue || item.numericValue || 'n/a'));
+            }
           }
           if (failed) process.exitCode = 1;
           JS
@@ -52,4 +57,4 @@ jobs:
         if: always()
         with:
           name: deployed-mobile-lighthouse
-          path: lighthouse.json
+          path: lighthouse-*.json
