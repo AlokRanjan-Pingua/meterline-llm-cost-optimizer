@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { body, database, limit } from "@/lib/db";
+import { body, database, limit, limitEmail } from "@/lib/db";
 import { decode } from "@/lib/share";
 const schema = z
   .object({
@@ -29,6 +29,8 @@ export async function POST(req: Request) {
       process.env.PUBLIC_URL || new URL(req.url).origin,
     ).href;
     try {
+      if (!(await limitEmail(d.email)))
+        return Response.json({ saved: true, emailed: false });
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {

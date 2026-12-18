@@ -2,7 +2,7 @@
 
 Run `npm ci` then `npm test` (Vitest). Lint: `npm run lint`. Types: `npm run typecheck`. Build: `npm run build`.
 
-## Automated test inventory — 20 tests
+## Automated test inventory — 25 tests
 
 All 13 engine tests are in `src/lib/__tests__/engine.test.ts`:
 
@@ -33,6 +33,16 @@ All 7 schema and sharing tests are in `src/lib/__tests__/schema.test.ts`:
 | public token removes workload names | Privacy and malformed report rejection |
 | rejects a missing required field | Incomplete LLM output |
 | creates unique public links for identical sanitized workloads | Unique IDs and equivalent decoded workload |
+
+All 5 security tests are in `src/lib/__tests__/security.test.ts`:
+
+| Test | Covers |
+|---|---|
+| trusts one verified Vercel IP | Valid platform-provided address |
+| ignores proxy headers outside Vercel | No client-controlled fallback |
+| groups missing and malformed IPs instead of trusting spoofed fallback | Shared unknown bucket |
+| rejects oversized JSON bodies | Bounded stream parsing |
+| accepts bounded JSON bodies and rejects malformed JSON | Valid and invalid body behavior |
 
 `scripts/smoke.mjs`: Playwright integration check for local or deployed URL, persistence, public report and OG image, fallback. Requires working Chromium. Run with `BASE_URL` and `CHROMIUM_PATH` set; see script. The screenshot/demo evidence is from the actual earlier production build. Automated CI also tests mobile Lighthouse on the deployed URL.
 
@@ -78,3 +88,7 @@ All 7 schema and sharing tests are in `src/lib/__tests__/schema.test.ts`:
 ## Final audit — 2026-12-18
 - Code change CI run [50234256590](https://github.com/AlokRanjan-Pingua/meterline-llm-cost-optimizer/actions/runs/50234256590) passed both jobs. Performance 75/100/100 (median 100), accessibility 100 on all, best practices 96 on all. Following documentation-only run 50234419047 also green.
 - Strengthened the unsupported-batch assertion and added missing-required-field and unique-public-link tests. Local test run passed 20/20.
+
+## Security review — 2026-12-18
+- Lint, typecheck, 25/25 unit tests and production build passed.
+- Tightened trusted IP selection, added recipient-scoped email quota and configured anti-framing, nosniff, no-referrer and permissions policy headers. No database migration required. This is a targeted hardening check, not a comprehensive penetration test.

@@ -1,5 +1,6 @@
 import postgres from "postgres";
 import { createHmac } from "node:crypto";
+import { isIP } from "node:net";
 let db: ReturnType<typeof postgres> | undefined;
 export function database() {
   if (!process.env.DATABASE_URL) throw Error("Database not configured");
@@ -10,19 +11,28 @@ export function database() {
     prepare: false,
   }));
 }
-export async function limit(req: Request, kind: string, max: number) {
+// Vercel overwrites X-Forwarded-For; never trust arbitrary proxy headers
+// from local or non-Vercel requests. Missing/invalid addresses share a bucket.
+export function trustedIp(req: Request, onVercel = process.env.VERCEL === "1") {
+  if (!onVercel) return "unknown";
+  const ip = req.headers.get("x-forwarded-for")?.trim();
+  return ip && isIP(ip) ? ip : "unknown";
+}
+async function limitKey(kind: string, value: string, max: number) {
   if (!process.env.IP_HASH_SECRET) throw Error("IP hash secret missing");
-  const ip =
-    req.headers.get("x-vercel-forwarded-for")?.split(",")[0] ??
-    req.headers.get("cf-connecting-ip") ??
-    "unknown";
   const key = createHmac("sha256", process.env.IP_HASH_SECRET)
-    .update(kind + ":" + ip)
+    .update(kind + ":" + value)
     .digest("hex");
   const sql = database();
   const rows =
     await sql`insert into rate_limits (key, period, count) values (${key}, date_trunc('hour',now()),1) on conflict (key,period) do update set count=rate_limits.count+1 where rate_limits.count < ${max} returning count`;
   return rows.length > 0;
+}
+export async function limit(req: Request, kind: string, max: number) {
+  return limitKey(kind, trustedIp(req), max);
+}
+export async function limitEmail(email: string) {
+  return limitKey("recipient", email.trim().toLowerCase(), 2);
 }
 export async function reserve() {
   const sql = database();

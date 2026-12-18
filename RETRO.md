@@ -27,7 +27,7 @@ AI assistance did not produce evidence that had not occurred. The real database 
 I reviewed and approved these personal ratings after discussing the evidence with ChatGPT:
 
 - **Discipline: 7/10.** I prioritized getting the product deployed quickly, but still need to demonstrate consistent work across the required calendar days and finish the customer interviews.
-- **Code quality: 8/10.** The structured TypeScript code, deterministic cost calculations, validation and 20 passing automated tests provide a strong foundation, although model quality assumptions need representative evaluation.
+- **Code quality: 8/10.** The structured TypeScript code, deterministic cost calculations, validation and 25 passing automated tests provide a strong foundation, although model quality assumptions need representative evaluation.
 - **Design sense: 8/10.** The responsive, accessible and product-focused interface provides a clear path from workload input to results, with actual browser screenshots and a demo, but real users have not yet validated it.
 - **Problem-solving: 8/10.** With AI assistance, I worked through the free database quota constraint, deployment issues, credential setup, AI extraction and registered-recipient email integration.
 - **Product thinking: 7/10.** The calculator targets avoidable LLM API expenditure, makes pricing assumptions transparent and provides relevant follow-up actions, but the product and distribution hypotheses still need real customer feedback.
