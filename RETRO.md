@@ -1,6 +1,6 @@
 # Retrospective — candidate review draft
 
-These are factual, AI-assisted working notes from today's implementation. The candidate should verify them, add their own observations and finalize the self-assessment. No customer interviews or later development days are represented as completed.
+These are factual, AI-assisted working notes from today's implementation. The candidate approved the self-ratings below; the technical reflection remains a draft for personal review. No customer interviews or later development days are represented as completed.
 
 ## 1. Hardest bug and how it was found
 The first production build failed despite TypeScript checking successfully. The compiler was treating the initial npm-generated package as CommonJS even though the application used ES module imports. This was a useful reminder that type correctness is not equivalent to deployability: the bundler, runtime and dependency setup can reject something that a standalone type checker accepts. The actual framework build output, rather than the visual appearance of the source, identified the mismatch. Changing the package type to module resolved the build failure.
@@ -20,7 +20,16 @@ Malformed JSON and negative values are tested independently, and neither can rea
 ## 4. Use of AI coding tools
 ChatGPT was used to read the assignment, research official pricing and provider documentation, generate implementation and tests, automate setup, and review the deployed product. It produced an initial package configuration that conflicted with the Next.js build, which was exposed using the actual production build rather than relying on the generated suggestion. The deterministic cost engine is separate from the intake model, so pricing is computed from the catalog and explicit formulas. The output is tested against known arithmetic, consistency, edge cases, and waterfall bounds instead of trusting an LLM to do arithmetic.
 
-AI assistance did not produce evidence that had not occurred. The real database was checked independently after synthetic API requests, and the actual screenshot and video captures were generated through browser interaction. The working source and test results were published; no secrets were placed in the source. The local Lighthouse numbers are specifically not claimed as deployed URL scores. Customer interviews, the candidate's self-rating, actual hours worked and multi-day history must come from real activities. This is particularly important because the assignment evaluates entrepreneurial thinking and discipline, not just whether code can be generated.
+AI assistance did not produce evidence that had not occurred. The real database was checked independently after synthetic API requests, and the actual screenshot and video captures were generated through browser interaction. The working source and test results were published; no secrets were placed in the source. The local Lighthouse numbers are specifically not claimed as deployed URL scores. Customer interviews and multi-day history must come from real activities; the candidate confirmed two hours of personal work and approved the five self-ratings. Coordinate future entries with actual work. This is particularly important because the assignment evaluates entrepreneurial thinking and discipline, not just whether code can be generated.
 
 ## 5. Self-rating
-Candidate to score discipline, code quality, design sense, problem-solving and product thinking from 1–10, with one sentence of reasoning for each. Evidence available for review: 20 passing unit tests, passing production build and local smoke test, verified cloud database and live deployment, verified live Gemini extraction and registered-recipient Resend delivery, and customer conversations and calendar-day history still pending. Do not substitute an AI-generated personal self-assessment for the candidate's own judgment.
+
+I reviewed and approved these personal ratings after discussing the evidence with ChatGPT:
+
+- **Discipline: 7/10.** I prioritized getting the product deployed quickly, but still need to demonstrate consistent work across the required calendar days and finish the customer interviews.
+- **Code quality: 8/10.** The structured TypeScript code, deterministic cost calculations, validation and 20 passing automated tests provide a strong foundation, although model quality assumptions need representative evaluation.
+- **Design sense: 8/10.** The responsive, accessible and product-focused interface provides a clear path from workload input to results, with actual browser screenshots and a demo, but real users have not yet validated it.
+- **Problem-solving: 8/10.** With AI assistance, I worked through the free database quota constraint, deployment issues, credential setup, AI extraction and registered-recipient email integration.
+- **Product thinking: 7/10.** The calculator targets avoidable LLM API expenditure, makes pricing assumptions transparent and provides relevant follow-up actions, but the product and distribution hypotheses still need real customer feedback.
+
+Average: 7.6/10. These ratings were suggested with AI assistance and expressly approved by me as my own assessment. They are not independent reviewer scores.
