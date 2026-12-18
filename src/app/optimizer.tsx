@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { catalog, providers, tasks, qualities } from "@/lib/catalog";
-import { Line, sample, intakeSchema, fields } from "@/lib/schema";
-import { encode } from "@/lib/share";
+import type { Line } from "@/lib/schema";
+import { sample, fields } from "@/lib/workload";
+import { encode } from "@/lib/share-encode";
 import { Results, money } from "./results";
 import { report } from "@/lib/engine";
 const labels: Record<string, string> = {
@@ -39,13 +40,21 @@ export default function Optimizer() {
   const [leadStatus, setLeadStatus] = useState("");
   const [saving, setSaving] = useState(false);
   useEffect(() => {
-    try {
-      const p = intakeSchema.safeParse(
-        JSON.parse(localStorage.getItem("meterline-workloads") ?? "null"),
-      );
-      if (p.success) setLines(p.data.workloads);
-    } catch {}
-    setReady(true);
+    let active = true;
+    void (async () => {
+      try {
+        const stored = localStorage.getItem("meterline-workloads");
+        if (stored) {
+          const { intakeSchema } = await import("@/lib/schema");
+          const p = intakeSchema.safeParse(JSON.parse(stored));
+          if (active && p.success) setLines(p.data.workloads);
+        }
+      } catch {}
+      if (active) setReady(true);
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
   useEffect(() => {
     if (ready)
@@ -88,6 +97,7 @@ export default function Optimizer() {
         body: JSON.stringify({ description }),
       });
       const d = await r.json();
+      const { intakeSchema } = await import("@/lib/schema");
       const p = intakeSchema.safeParse(d);
       if (p.success) {
         setLines(p.data.workloads);
@@ -101,7 +111,8 @@ export default function Optimizer() {
       setMode("manual");
     }
   }
-  function calculate() {
+  async function calculate() {
+    const { intakeSchema } = await import("@/lib/schema");
     const p = intakeSchema.safeParse({ workloads: lines });
     if (!p.success) {
       setNotice(p.error.issues[0].message);

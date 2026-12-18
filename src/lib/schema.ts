@@ -1,17 +1,7 @@
 import { z } from "zod";
 import { tasks, qualities, providers, modelById } from "./catalog";
-export const fields = [
-  "name",
-  "provider",
-  "modelId",
-  "requestsPerMonth",
-  "avgInputTokens",
-  "avgOutputTokens",
-  "taskType",
-  "qualityRequirement",
-  "repeatedPrefixShare",
-  "batchableShare",
-] as const;
+import { fields } from "./workload";
+export { fields, sample } from "./workload";
 export const lineSchema = z
   .object({
     name: z.string().min(1).max(80),
@@ -40,19 +30,6 @@ export const intakeSchema = z
   .object({ workloads: z.array(lineSchema).min(1).max(10) })
   .strict();
 export type Line = z.infer<typeof lineSchema>;
-export const sample: Line = {
-  name: "Support assistant",
-  provider: "openai",
-  modelId: "gpt-6.3-astra",
-  requestsPerMonth: 40000,
-  avgInputTokens: 3500,
-  avgOutputTokens: 400,
-  taskType: "chat",
-  qualityRequirement: "good_enough",
-  repeatedPrefixShare: 0.6,
-  batchableShare: 0.25,
-  inferredFields: [],
-};
 export function parseIntake(raw: string) {
   try {
     return intakeSchema.safeParse(JSON.parse(raw));

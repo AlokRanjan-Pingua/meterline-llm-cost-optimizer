@@ -33,6 +33,10 @@ jobs:
           import { readFileSync, appendFileSync } from 'node:fs'
           const audit = JSON.parse(readFileSync('lighthouse.json', 'utf8'));
           if (audit.runtimeError) throw Error(audit.runtimeError.message);
+          for (const id of ['first-contentful-paint','largest-contentful-paint','speed-index','total-blocking-time','cumulative-layout-shift','server-response-time','network-requests']) {
+            const item = audit.audits[id];
+            if (item) console.log(id + ': ' + (item.displayValue || item.numericValue || 'n/a'));
+          }
           const thresholds = {performance:85,accessibility:90,'best-practices':90};
           let failed = false;
           for (const [key,min] of Object.entries(thresholds)) {

@@ -27,3 +27,5 @@ Run npm test (Vitest).
 - Initial Lighthouse against public Vercel URL returned ERR_EMPTY_RESPONSE in Chromium; no valid scores for that attempt.
 - Fourth synthetic lead request from the same IP returned HTTP 429; independent Neon count confirmed three saved synthetic leads and counter 3. No emails were sent.
 - Gemini free-tier implementation and email timeout handling: lint, typecheck, 14/14 unit tests, production build all passed. Live provider credentials and email delivery have not been verified.
+
+- First successful public URL Lighthouse run (GitHub Actions 50227142799): performance 78 (below 85), accessibility 100, best practices 96. Deferred Zod validation and separated public report encoding to remove validator from initial client bundle; repeated local smoke test PASS. Public rerun pending.
