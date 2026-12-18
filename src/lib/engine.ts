@@ -46,6 +46,25 @@ export function calculate(l: Line) {
   const baseline = base(l, current);
   const chosen =
     options[0] && base(l, options[0]) < baseline ? options[0] : current;
+  // If the current model is below the requested floor and every eligible
+  // alternative costs more, show the alternatives rather than advertising
+  // non-compliant savings. Baseline remains the user’s current spend.
+  const qualityMet = fit(l, chosen) && tier(l, chosen) >= req;
+  if (!qualityMet) {
+    return {
+      line: l,
+      current,
+      chosen,
+      options: options.slice(0, 3),
+      baseline,
+      optimized: baseline,
+      withoutMeterline: baseline,
+      savings: 0,
+      levers: [0, 0, 0, 0, 0],
+      routingModel: undefined,
+      qualityMet,
+    };
+  }
   const { c, batch, total } = reduced(l, chosen);
   // Only route on explicitly flexible quality, never override a frontier requirement.
   const small = catalog
@@ -66,6 +85,7 @@ export function calculate(l: Line) {
   const levers = [baseline - base(l, chosen), c, batch, routing, committed];
   return {
     line: l,
+    qualityMet,
     current,
     chosen,
     options: options.slice(0, 3),

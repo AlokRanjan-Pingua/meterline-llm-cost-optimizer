@@ -96,9 +96,11 @@ export function Results({ lines }: { lines: Line[] }) {
           <p className="muted">
             {a.line.requestsPerMonth.toLocaleString()} requests/month ·{" "}
             {money(a.baseline)} → {money(a.optimized)}.{" "}
-            {a.current.id === a.chosen.id
-              ? "Keep the current model; no cheaper qualifying baseline identified."
-              : "Lowest list-price option that meets the estimated task tier."}{" "}
+            {!a.qualityMet
+              ? "No cheaper option meets the requested quality and context limits. Savings withheld; review the qualifying options below (an upgrade may cost more)."
+              : a.current.id === a.chosen.id
+                ? "Keep the current model; no cheaper qualifying baseline identified."
+                : "Lowest list-price option that meets the estimated task tier."}{" "}
             {a.routingModel
               ? "Test easy requests on " + a.routingModel.name + "."
               : ""}
@@ -148,9 +150,11 @@ export function Results({ lines }: { lines: Line[] }) {
       <p className="muted small">
         Directional planning estimates, not a bill or guarantee. Assumes
         uncached standard baseline, text tokens, short-context rates, no tax or
-        tool fees. Gemini estimates assume implicit caching only; explicit
-        storage fees are excluded. Prices checked 18/12/2026. Benchmark tiers
-        are estimates; validate quality and latency before switching.
+        tool fees. Token counts are held constant across models; actual
+        tokenizer usage may differ. Gemini estimates assume implicit caching
+        only; explicit storage fees are excluded. Gemini 3.8 Flash promotional
+        rates end 31/12/2026. Prices checked 18/12/2026. Benchmark tiers are
+        estimates; validate quality and latency before switching.
       </p>
     </section>
   );

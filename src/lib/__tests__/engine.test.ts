@@ -85,3 +85,35 @@ describe("engine", () => {
     expect(r.annual).toBeCloseTo(calculate(sample).savings * 24);
   });
 });
+
+describe("catalog review regressions", () => {
+  it("withholds savings when no cheaper model satisfies requested tier", () => {
+    const r = calculate({
+      ...sample,
+      modelId: "gpt-6-luna",
+      qualityRequirement: "must_stay_frontier",
+      taskType: "agentic_multi_step",
+    });
+    expect(r.qualityMet).toBe(false);
+    expect(r.optimized).toBe(r.baseline);
+    expect(r.levers).toEqual([0, 0, 0, 0, 0]);
+    expect(r.options.every((m) => tier(r.line, m) === 3)).toBe(true);
+  });
+  it("uses verified batch pricing and cache threshold for Haiku", () => {
+    const h = modelById("claude-haiku-5-5")!;
+    expect(h.batch).toBe(0.5);
+    expect(h.minCache).toBe(512);
+    expect(h.read).toBe(0.01);
+  });
+  it("uses official Mistral cache and Groq batch rates", () => {
+    expect(modelById("mistral-small-4")!.read).toBe(0.015);
+    expect(modelById("ministral-3b")!.read).toBe(0.01);
+    expect(modelById("openai/gpt-oss-120b")!.batch).toBe(0.5);
+    expect(modelById("openai/gpt-oss-20b")!.batch).toBe(0.5);
+  });
+  it("keeps two directly priced DeepSeek models rather than duplicate aliases", () => {
+    expect(
+      catalog.filter((m) => m.provider === "deepseek").map((m) => m.id),
+    ).toEqual(["deepseek-v4-pro", "deepseek-flash"]);
+  });
+});

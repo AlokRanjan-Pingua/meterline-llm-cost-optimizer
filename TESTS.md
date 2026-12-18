@@ -31,3 +31,15 @@ Run npm test (Vitest).
 - First successful public URL Lighthouse run (GitHub Actions 50227142799): performance 78 (below 85), accessibility 100, best practices 96. Deferred Zod validation and separated public report encoding to remove validator from initial client bundle; repeated local smoke test PASS. Public rerun passed: 89 performance, 100 accessibility, 96 best practices. [CI run and audit artifact](https://github.com/AlokRanjan-Pingua/meterline-llm-cost-optimizer/actions/runs/50227395757). First contentful paint and largest contentful paint 1.1 s; speed index 1.5 s; total blocking time 430 ms; CLS 0. Both CI jobs completed successfully.
 
 - An identical-code documentation-only push (run 50227574626) measured performance 72, accessibility 100, best practices 96; TBT varied to 1990 ms while LCP remained 1.0 s. The public workflow now uses three mobile runs, publishes every report and gates on the median to reduce runner variance. No scores are suppressed.
+
+## Live AI and email integration — 2026-12-18
+- Two genuine Gemini extraction requests returned HTTP 200, including structured inferred fields in the incomplete-input case. Neon recorded 10 nominal cents in conservative budget reservations; this is not an actual bill. User confirmed the Gemini project has no billing enabled.
+- A real authorized registered-recipient report submission returned saved:true and emailed:true. Independent Neon inspection found the matching lead and inbox verification confirmed the matching report link, sent by the Resend onboarding sender. Public report HTTP 200. Recipient and link omitted for privacy.
+- Resend onboarding permits only the registered address. General customer email delivery remains unverified until a verified sending domain is configured.
+- Three-run public Lighthouse run 50227753924: performance 71/100/100, median 100; accessibility 100 and best practices 96 on every run. All reports retained.
+
+## Pricing and quality regression review — 2026-12-18
+- Added four tests for below-floor workload guard, Haiku cache/batch rates, Mistral and Groq discounts, and direct DeepSeek model count.
+- All estimates remain independent of the intake LLM and rely on static provider pricing plus explicitly heuristic quality tiers.
+
+- Final local checks: 18/18 tests passed, lint, typecheck and production build passed.
