@@ -22,7 +22,7 @@ Open http://localhost:3000. For local API integrations copy .env.example to .env
 6. Atomic pessimistic budget reservations rather than after-the-fact usage: no concurrency race, but unused allowance is not reclaimed.
 
 ## Screenshots & demo
-Captured from the local production build using the automated browser smoke test (not mocked designs).
+Captured from an earlier local production build using the automated browser smoke test (not mocked designs); catalog prices and some numeric results may differ from the current release.
 - [Desktop landing page](screenshots/01-landing.png)
 - [Desktop savings results](screenshots/02-results.png)
 - [Mobile public report](screenshots/03-mobile-report.png)

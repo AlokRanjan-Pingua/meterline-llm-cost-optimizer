@@ -1,9 +1,40 @@
 # Tests
-Run npm test (Vitest).
-- src/lib/__tests__/engine.test.ts: baseline; cheapest qualifying model; cache/batch non-overlap; frontier routing guard; capacity applies only on remainder; low spend honesty; unsupported batch; all catalog models bounded; annual/multiline totals.
-- src/lib/__tests__/schema.test.ts: valid JSON; invalid negative/enum; provider mismatch; malformed fallback; public token strips names.
-- npm run lint; npm run typecheck; npm run build.
-- scripts/smoke.mjs: Playwright integration plan for local or deployed URL, persistence, public report, OG image, fallback. Requires a working Chromium installation. Browser execution, screenshots and Lighthouse remain pending if unavailable.
+
+Run `npm ci` then `npm test` (Vitest). Lint: `npm run lint`. Types: `npm run typecheck`. Build: `npm run build`.
+
+## Automated test inventory — 20 tests
+
+All 13 engine tests are in `src/lib/__tests__/engine.test.ts`:
+
+| Test | Covers |
+|---|---|
+| baseline matches token multiplication | Known $1,760 spend |
+| chooses a qualifying lowest list price | Quality-aware cheapest eligible recommendation |
+| caching correctly uses selected model and disjoint batch traffic | No double-counting, exact waterfall reconciliation |
+| frontier never routes | Strict quality constraint |
+| committed capacity is 20% of remaining cost | Discount applied only to remaining spend |
+| cheap small workloads remain low-savings | Honest low-spend results |
+| no batch on unsupported selected model | Requires unsupported model and zero batch savings; no vacuous pass |
+| all catalog models produce bounded savings for every quality | Non-negative cost and exact savings attribution |
+| annual and multiline sums | Aggregation and annualization |
+| withholds savings when no cheaper model satisfies requested tier | Quality-floor guard |
+| uses verified batch pricing and cache threshold for Haiku | Provider-specific cache and batch |
+| uses official Mistral cache and Groq batch rates | Catalog regression |
+| keeps two directly priced DeepSeek models rather than duplicate aliases | No fictional model |
+
+All 7 schema and sharing tests are in `src/lib/__tests__/schema.test.ts`:
+
+| Test | Covers |
+|---|---|
+| accepts validated JSON | Schema-valid intake |
+| rejects negative and invalid enums | Invalid numeric and task fields |
+| rejects provider/model mismatch | Semantic validation |
+| malformed output falls back | Invalid JSON parser failure |
+| public token removes workload names | Privacy and malformed report rejection |
+| rejects a missing required field | Incomplete LLM output |
+| creates unique public links for identical sanitized workloads | Unique IDs and equivalent decoded workload |
+
+`scripts/smoke.mjs`: Playwright integration check for local or deployed URL, persistence, public report and OG image, fallback. Requires working Chromium. Run with `BASE_URL` and `CHROMIUM_PATH` set; see script. The screenshot/demo evidence is from the actual earlier production build. Automated CI also tests mobile Lighthouse on the deployed URL.
 
 ## Day 1 actual results
 - 14/14 automated tests passed.
@@ -43,3 +74,7 @@ Run npm test (Vitest).
 - All estimates remain independent of the intake LLM and rely on static provider pricing plus explicitly heuristic quality tiers.
 
 - Final local checks: 18/18 tests passed, lint, typecheck and production build passed.
+
+## Final audit — 2026-12-18
+- Code change CI run [50234256590](https://github.com/AlokRanjan-Pingua/meterline-llm-cost-optimizer/actions/runs/50234256590) passed both jobs. Performance 75/100/100 (median 100), accessibility 100 on all, best practices 96 on all. Following documentation-only run 50234419047 also green.
+- Strengthened the unsupported-batch assertion and added missing-required-field and unique-public-link tests. Local test run passed 20/20.

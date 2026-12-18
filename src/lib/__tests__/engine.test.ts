@@ -59,8 +59,8 @@ describe("engine", () => {
       taskType: "code_generation",
       batchableShare: 1,
     });
-    if (!r.chosen.batch) expect(r.levers[2]).toBe(0);
-    else expect(r.levers[2]).toBeGreaterThanOrEqual(0);
+    expect(r.chosen.batch).toBe(0);
+    expect(r.levers[2]).toBe(0);
   });
   it("all catalog models produce bounded savings for every quality", () => {
     for (const m of catalog)
