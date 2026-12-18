@@ -1,0 +1,8 @@
+# Measurement plan
+North Star: monthly qualified savings reports that produce a consented contact or booked conversation. A qualified report identifies at least $1,000/month potential savings and has reviewed, valid workload inputs; contacts must explicitly opt into follow-up. This measures whether the free tool solves the customer problem and supports Meterline's commercial goals, unlike daily activity for an episodic calculator.
+
+Three drivers: (1) percentage of qualified landing visitors who complete an audited workload and calculate a report; (2) percentage of report readers who share or save the report; (3) percentage of high-savings reports that produce a consented contact or confirmed call. Measure actual booking in the CRM, not a click on a call request button.
+
+Instrument anonymous event counts for landing, intake started, intake success/fallback, calculated, share action, report opened and consented lead saved. Record method, provider count, savings band, and coarse channel tag; do not collect description text, email, public report URL, exact volumes or IP addresses into analytics. Deduplicate reports by short-lived anonymous session and random event ID; attach attribution only with appropriate consent. Separate lead storage from anonymous metrics, and report error and cap-hit rates.
+
+Change direction if completion is below 40% after 100 qualified visits, or high-savings lead capture below 5% after 30 qualifying reports. First conduct usability interviews and test defaults, not paid acquisition. If results suggest very large savings but users identify quality mismatches, tighten recommendations and collect evaluation evidence. A trust-preserving low-savings report is a success even if it does not convert today.

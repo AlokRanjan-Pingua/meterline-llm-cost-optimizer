@@ -1,0 +1,13 @@
+# Build log
+## Day 1 — 2026-12-18
+**Hours worked:** Not tracked; record actual personal time before submission.
+**Shipped today:** Initial AI-assisted implementation, pricing review, deterministic engine, UI, public report and API scaffolding, tests and CI definition.
+**Learned:** Current DeepSeek has two directly priced models; cache and batch cannot blindly stack. Production build initially failed because npm initialized CommonJS; ESM fixed it.
+**Stuck on:** Live backend credentials, provider test, browser screenshots, interviews, public repo and deployment verification.
+**Tomorrow:** Run end-to-end smoke test, configure database and secrets, interview first user, refine model evidence.
+
+Future entries must be written on their actual dates; do not backdate commits. If the assignment release differs, adjust the day number to the actual schedule.
+
+Day 1 continuation: Vercel production deployed and live manual flow verified. Report and image HTTP 200; AI-off fallback checked. 14 tests passed, lint/typecheck/build passed. No runtime error/fatal logs in the checked 30-minute window. Chromium download blocked locally; live browser calculation passed, automated screenshot and Lighthouse evidence remain pending.
+
+Day 1 backend continuation: isolated Neon Free project provisioned; schema applied, restricted runtime role verified (insert-only for leads; select/insert/update for budget/rate counters; no deletes). Sensitive production environment variables configured in Vercel and production redeployed. A synthetic lead API request returned HTTP 200 and was independently confirmed in Neon with a rate-limit row. Email and actual AI extraction remain pending.

@@ -11,7 +11,7 @@ npm run typecheck
 npm test
 npm run build
 ```
-Open http://localhost:3000. For local API integrations copy .env.example to .env.local. Apply schema.sql to a dedicated Postgres database, then configure DATABASE_URL (server-only), IP_HASH_SECRET (random 32+ bytes), OPENAI_API_KEY (dedicated key), RESEND_API_KEY, EMAIL_FROM (verified sender), and PUBLIC_URL. Without these, manual calculation and public reports still run; AI and lead saving fail safely. Deploy to Vercel using Next.js preset and set the same secrets using the private environment settings.
+Open http://localhost:3000. For local API integrations copy .env.example to .env.local. Apply schema.sql to a dedicated Postgres database, then configure DATABASE_URL (server-only), IP_HASH_SECRET (random 32+ bytes), GEMINI_API_KEY (dedicated unbilled free-tier project only), RESEND_API_KEY, EMAIL_FROM (verified sender), and PUBLIC_URL. Without these, manual calculation and public reports still run; AI and lead saving fail safely. Deploy to Vercel using Next.js preset and set the same secrets using the private environment settings.
 
 ## Decisions
 1. Next.js App Router rather than separate SPA/API: same-origin APIs and dynamic social images; more framework complexity.
